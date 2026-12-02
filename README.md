@@ -50,6 +50,8 @@ data/
 └── carinthia-s.csv    # index: image_path;mask_path;filename;label
 ```
 
+> **Watch for an extra folder when unzipping.** Some unzip tools, including Windows "Extract All", put the contents inside an extra folder named after the zip file, giving a path like `data (2)/data/images`. If that happens, move the inner `data` folder up so it sits next to `Final_project.ipynb`. Otherwise the notebook cannot find the files.
+
 Each image is paired with the mask that has the same file name. The `label` column assigns every image to one of six defect classes (1 to 6).
 
 The `data/` folder is listed in `.gitignore`, so it will not be committed.
