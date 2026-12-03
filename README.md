@@ -17,7 +17,7 @@ This project trains a U-Net in PyTorch to segment defects in scanning electron m
 | 3 | `CarinthiaDataset`: loads the Carinthia-S images and masks |
 | 4 | Train / validation / test split (70% / 15% / 15%, fixed seed 42): 3,214 / 689 / 688 images |
 | 5 | Device setup: uses the GPU (CUDA) when available, otherwise the CPU |
-| 6 | Training setup: DataLoaders (batch size 8), `UNet(in_channels=1, num_classes=1)`, AdamW optimizer (learning rate 3e-4) and `BCEWithLogitsLoss` |
+| 6 | Training setup: frees GPU memory from any previous run, then creates the DataLoaders (batch size 8), `UNet(in_channels=1, num_classes=1)`, AdamW optimizer (learning rate 3e-4) and `BCEWithLogitsLoss` |
 | 7 | `dice_coefficient`: measures the overlap between predicted and true masks (1 = perfect, 0 = none) |
 | 8 | Training loop: trains for 10 epochs, reports loss and Dice on the training and validation sets each epoch, and saves the final model to `my_checkpoint.pth` |
 
