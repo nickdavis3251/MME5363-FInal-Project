@@ -15,8 +15,18 @@ This project trains a U-Net in PyTorch to segment defects in scanning electron m
 | 1 | Imports |
 | 2 | U-Net architecture (`DoubleConv`, `DownSample`, `UpSample`, `UNet`): 4 encoder levels (64 to 512 channels), a 1024-channel bottleneck, 4 decoder levels with skip connections, and a 1×1 output convolution |
 | 3 | `CarinthiaDataset`: loads the Carinthia-S images and masks |
+| 4 | Train / validation / test split (70% / 15% / 15%, fixed seed 42): 3,214 / 689 / 688 images |
+| 5 | Device setup: uses the GPU (CUDA) when available, otherwise the CPU |
+| 6 | Training setup: DataLoaders (batch size 8), `UNet(in_channels=1, num_classes=1)`, AdamW optimizer (learning rate 3e-4) and `BCEWithLogitsLoss` |
+| 7 | `dice_coefficient`: measures the overlap between predicted and true masks (1 = perfect, 0 = none) |
+| 8 | Training loop: trains for 10 epochs, reports loss and Dice on the training and validation sets each epoch, and saves the final model to `my_checkpoint.pth` |
 
-The model and dataset code is adapted from the Medium tutorial [Mastering U-Net: A Step-by-Step Guide to Segmentation from Scratch with PyTorch](https://medium.com/@fernandopalominocobo/mastering-u-net-a-step-by-step-guide-to-segmentation-from-scratch-with-pytorch-6a17c5916114).
+The saved model file (`my_checkpoint.pth`, about 124 MB) is not included in the repository because it is larger than GitHub's 100 MB file limit. Run the notebook to create it.
+
+### Code credits
+
+- **U-Net model, dataset class, device setup, training setup, Dice coefficient and training loop:** adapted from [Mastering U-Net: A Step-by-Step Guide to Segmentation from Scratch with PyTorch](https://medium.com/@fernandopalominocobo/mastering-u-net-a-step-by-step-guide-to-segmentation-from-scratch-with-pytorch-6a17c5916114) by Fernando Palomino Cobo (FernandoPC96), published on Medium.
+- **Claude-generated or Claude-modified code:** parts of the notebook were written or adapted with Claude (Claude Code, Anthropic). This includes rewriting the dataset class for Carinthia-S and the train/validation/test split. Each cell's header comment says which source it comes from.
 
 ### `CarinthiaDataset`
 
