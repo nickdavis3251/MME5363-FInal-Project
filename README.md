@@ -6,7 +6,72 @@ This project trains a U-Net in PyTorch to segment defects in scanning electron m
 
 | File | Description |
 |------|-------------|
-| `Final_project.ipynb` | Jupyter notebook with the U-Net model and the project code |
+| `Final_project.ipynb` | Jupyter notebook with the U-Net model and the project code, saved with the outputs of the training run below |
+| `results/` | Training curves and example test-set predictions from that run |
+
+## Results
+
+The model was trained for 10 epochs on 3,214 images and evaluated on 688 held-out test images that it never saw during training.
+
+| Set | Loss (BCE) | Dice |
+|-----|-----------|------|
+| Training (epoch 10) | 0.0117 | 0.925 |
+| Validation (epoch 10) | 0.0114 | 0.922 |
+| **Test** | **0.0117** | **0.923** |
+
+A Dice coefficient of 1 means the predicted defect area matches the real mask exactly, and 0 means no overlap.
+
+### Training curves
+
+![Loss and Dice coefficient over 10 epochs for the training and validation sets](results/training_curves.png)
+
+- The model learns quickly: validation Dice is 0.82 after the first epoch and passes 0.90 by epoch 6.
+- Training and validation curves stay close throughout, with no sign of overfitting.
+- Validation Dice levels off at about 0.92–0.93 (best: 0.929 at epoch 9), so further epochs would likely bring only small gains.
+- The test Dice (0.923) matches the validation Dice (0.922), which suggests the result generalizes to unseen images.
+
+<details>
+<summary>Loss and Dice for every epoch</summary>
+
+| Epoch | Training loss | Training Dice | Validation loss | Validation Dice |
+|-------|--------------|---------------|-----------------|-----------------|
+| 1 | 0.0719 | 0.5709 | 0.0332 | 0.8180 |
+| 2 | 0.0327 | 0.8201 | 0.0230 | 0.8694 |
+| 3 | 0.0231 | 0.8732 | 0.0174 | 0.8890 |
+| 4 | 0.0171 | 0.8981 | 0.0161 | 0.8859 |
+| 5 | 0.0156 | 0.9074 | 0.0170 | 0.8910 |
+| 6 | 0.0156 | 0.9077 | 0.0113 | 0.9216 |
+| 7 | 0.0141 | 0.9148 | 0.0130 | 0.9144 |
+| 8 | 0.0127 | 0.9210 | 0.0099 | 0.9286 |
+| 9 | 0.0118 | 0.9247 | 0.0102 | 0.9290 |
+| 10 | 0.0117 | 0.9252 | 0.0114 | 0.9222 |
+
+</details>
+
+### Example predictions
+
+Five randomly chosen test images (fixed seed), each shown as the original SEM image, the predicted mask and the real mask:
+
+| Image | Defect class | Dice |
+|-------|-------------|------|
+| [1](results/test_prediction_1.png) | 3 | 0.946 |
+| [2](results/test_prediction_2.png) | 3 | 0.850 |
+| [3](results/test_prediction_3.png) | 4 | 0.919 |
+| [4](results/test_prediction_4.png) | 3 | 0.952 |
+| [5](results/test_prediction_5.png) | 3 | 0.941 |
+
+![Large defect: the predicted mask closely matches the real mask (Dice 0.952)](results/test_prediction_4.png)
+
+![Small defect: found in the right place at the right size (Dice 0.850)](results/test_prediction_2.png)
+
+The predicted outlines follow the real masks closely for both large and small defects. The lowest score of the five is for the smallest defect, where a few pixels of difference at the edges have a large effect on Dice.
+
+### Limitations
+
+- **Class imbalance:** defect class 3 makes up about 87% of the dataset, so the test score mainly reflects class 3 defects. The test set contains 589 class 3, 46 class 4, 44 class 6, 8 class 1 and 1 class 5 images, and **no class 2 images** (there are only 8 in the whole dataset).
+- **How Dice is averaged:** Dice is calculated per batch of 8 images and then averaged. An image with no defect counts as a perfect match when the model also predicts no defect, which can raise the average slightly.
+- **Image size:** images are resized from 480×480 to 256×256 for training, so the finest edge detail is lost.
+- **Saved model:** the training loop saves the model from the final epoch, not the epoch with the best validation Dice. In this run the difference is small (0.922 vs. 0.929).
 
 ## Notebook contents
 
@@ -20,13 +85,17 @@ This project trains a U-Net in PyTorch to segment defects in scanning electron m
 | 6 | Training setup: frees GPU memory from any previous run, then creates the DataLoaders (batch size 8), `UNet(in_channels=1, num_classes=1)`, AdamW optimizer (learning rate 3e-4) and `BCEWithLogitsLoss` |
 | 7 | `dice_coefficient`: measures the overlap between predicted and true masks (1 = perfect, 0 = none) |
 | 8 | Training loop: trains for 10 epochs, reports loss and Dice on the training and validation sets each epoch, and saves the final model to `my_checkpoint.pth` |
+| 9 | Graphs of loss and Dice over the epochs for the training and validation sets |
+| 10 | Loads the trained model from `my_checkpoint.pth`, so predictions can be made without retraining |
+| 11 | Final evaluation: loss and Dice on the test set |
+| 12 | Shows 5 random test images (fixed seed) with their predicted and real masks, and the Dice score for each |
 
-The saved model file (`my_checkpoint.pth`, about 124 MB) is not included in the repository because it is larger than GitHub's 100 MB file limit. Run the notebook to create it.
+The saved model file (`my_checkpoint.pth`, about 124 MB) is not included in the repository because it is larger than GitHub's 100 MB file limit. Run the notebook to create it. Once it exists, cells 10–12 can be run without retraining, after running cells 1–7.
 
 ### Code credits
 
-- **U-Net model, dataset class, device setup, training setup, Dice coefficient and training loop:** adapted from [Mastering U-Net: A Step-by-Step Guide to Segmentation from Scratch with PyTorch](https://medium.com/@fernandopalominocobo/mastering-u-net-a-step-by-step-guide-to-segmentation-from-scratch-with-pytorch-6a17c5916114) by Fernando Palomino Cobo (FernandoPC96), published on Medium.
-- **Claude-generated or Claude-modified code:** parts of the notebook were written or adapted with Claude (Claude Code, Anthropic). This includes rewriting the dataset class for Carinthia-S and the train/validation/test split. Each cell's header comment says which source it comes from.
+- **U-Net model, dataset class, device setup, training setup, Dice coefficient, training loop, training graphs, model loading, test evaluation and prediction display:** adapted from [Mastering U-Net: A Step-by-Step Guide to Segmentation from Scratch with PyTorch](https://medium.com/@fernandopalominocobo/mastering-u-net-a-step-by-step-guide-to-segmentation-from-scratch-with-pytorch-6a17c5916114) by Fernando Palomino Cobo (FernandoPC96), published on Medium.
+- **Claude-generated or Claude-modified code:** parts of the notebook were written or adapted with Claude (Claude Code, Anthropic). This includes rewriting the dataset class for Carinthia-S, the train/validation/test split, and rewriting the prediction display (cell 12). Each cell's header comment says which source it comes from.
 
 ### `CarinthiaDataset`
 
